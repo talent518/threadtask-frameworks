@@ -121,7 +121,7 @@ mysqli.default_socket = $sockFile
 
     popd
 
-      sudo tee $PHPDIR/etc/php.d/event.ini > /dev/null <<!
+    sudo tee $PHPDIR/etc/php.d/event.ini > /dev/null <<!
 extension=event
 !
   fi
@@ -139,7 +139,7 @@ extension=event
     make $JOB
     sudo make install $JOB
 
-      sudo tee $PHPDIR/etc/php.d/inotify.ini > /dev/null <<!
+    sudo tee $PHPDIR/etc/php.d/inotify.ini > /dev/null <<!
 extension=inotify
 !
 
