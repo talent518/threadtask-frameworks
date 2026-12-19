@@ -3,7 +3,7 @@
 
 ### 入口文件(run.sh)
 * 自动编译安装线程安全的PHP-8.5
-* 自动编译安装PHP的event和inotify扩展
+* 自动编译安装PHP的[event](https://pecl.php.net/package/event)和[inotify](https://pecl.php.net/package/inotify)扩展
 * 自动配置php.ini
 
 ### 创建ubuntu 24.04的docker容器
@@ -42,7 +42,7 @@ INSERT INTO `clazz` VALUES (1,'PHP高级班','PHP构架的架构与实例讲解'
 ```
 
 ### API文档
-* 使用phpdoc生成API文档
+* 使用[phpdoc](https://phpdoc.org/)生成API文档
 ```sh
 rm -vrf .phpdoc/
 phpdoc --ignore-tags=hidden --ignore-tags=author -d fwe -d app -i app/views/ -i fwe/views/ -i app/runtime/ -i app/config/
@@ -53,3 +53,25 @@ php -S 127.0.0.1:8080 -t .phpdoc/build
 ```
 * 浏览器打开 [http://127.0.0.1:8080](http://127.0.0.1:8080) 即可访问
 
+### 调整默认的 inotify 监控文件数量
+
+默认的inotify监控文件数量是有限制的，通过
+```sh
+sysctl fs.inotify.max_user_watches fs.inotify.max_queued_events fs.inotify.max_user_instances
+```
+查看得到默认值：
+```
+fs.inotify.max_user_watches = 8192
+fs.inotify.max_queued_events = 16384
+fs.inotify.max_user_instances = 128
+```
+如果不修改这个值，在监控超过上述数字的文件时，就会报错：
+**PHP Warning:  inotify_add_watch(): The user limit on the total number of inotify watches was reached or the kernel failed to allocate a needed resource**
+
+要永久修改这个值，通过修改  /etc/sysctl.conf 文件，加入：
+```
+fs.inotify.max_user_watches = 999999
+fs.inotify.max_queued_events = 999999
+fs.inotify.max_user_instances = 999999
+```
+修改后，执行立即生效命令：sysctl -p

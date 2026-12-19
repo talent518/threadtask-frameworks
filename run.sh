@@ -148,6 +148,19 @@ extension=inotify
 
   make --no-print-directory -C $BIN_PATH $JOB PHPDIR=$PHPDIR PHPSO=$PHPSO
 
+  sysctl_file=/etc/sysctl.d/20-fwe.conf
+
+  if [ ! -f "$sysctl_file" ]; then
+    sudo tee $sysctl_file > /dev/null <<!
+fs.inotify.max_user_watches = 999999
+fs.inotify.max_queued_events = 999999
+fs.inotify.max_user_instances = 999999
+user.max_inotify_watches = 99999
+user.max_inotify_instances = 99999
+!
+    sudo sysctl -p $sysctl_file > /dev/null
+  fi
+
   export PATH=$BIN_PATH:$PATH
 fi
 
